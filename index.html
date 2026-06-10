@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Agencia de Detectives Estadísticos</title>
+<style>
+:root{--azul:#16213e;--azul2:#0f3460;--verde:#06d6a0;--rojo:#ef476f;--amarillo:#ffd166;--morado:#8338ec;--cyan:#00b4d8;--texto:#1d2635}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:radial-gradient(circle at 30% 0%,#3a5fc4,#16213e 42%,#09111f 100%);min-height:100vh;color:var(--texto)}
+.hidden{display:none!important}
+.app{width:min(1120px,94vw);margin:0 auto;padding:16px 0 32px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:20px;padding:12px 18px;margin-bottom:12px;backdrop-filter:blur(10px);position:sticky;top:8px;z-index:20}
+.brand{font-weight:900;font-size:clamp(15px,2.6vw,23px)}
+.score{display:flex;gap:8px;flex-wrap:wrap}
+.badge{background:#fff;color:var(--azul);padding:7px 13px;border-radius:999px;font-weight:900;font-size:clamp(13px,1.7vw,15px);box-shadow:0 4px 10px rgba(0,0,0,.15)}
+.pdots{display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:14px}
+.pd{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;color:rgba(255,255,255,.45);transition:all .35s cubic-bezier(.34,1.56,.64,1)}
+.pd.done{background:var(--verde);border-color:var(--verde);color:#07101f}
+.pd.active{background:var(--amarillo);border-color:#f4c500;color:var(--azul);transform:scale(1.22);box-shadow:0 0 18px rgba(255,209,102,.6)}
+.pl{flex:1;max-width:34px;height:3px;background:rgba(255,255,255,.18);border-radius:2px;transition:background .4s}
+.pl.done{background:var(--verde)}
+.card{background:rgba(255,255,255,.97);border-radius:28px;padding:clamp(18px,4vw,36px);box-shadow:0 20px 50px rgba(0,0,0,.28)}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:center}
+h1{font-size:clamp(26px,5vw,54px);line-height:1.02;margin-bottom:14px;color:var(--azul)}
+h2{font-size:clamp(19px,3.2vw,36px);margin-bottom:10px;color:var(--azul)}
+p,li,label{font-size:clamp(15px,2vw,19px);line-height:1.5;margin-bottom:6px}
+.lead{font-size:clamp(17px,2.3vw,21px)}
+.detective{min-height:310px;border-radius:24px;background:linear-gradient(145deg,#ffd166,#f77f00);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.detective::before{content:'';position:absolute;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.22);top:26px;left:26px}
+.detective .emoji{font-size:clamp(90px,15vw,180px);filter:drop-shadow(0 10px 10px rgba(0,0,0,.22));z-index:2;animation:float 3.2s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-13px)}}
+.irow{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.irow input{flex:1;min-width:190px;border:3px solid #cdd7ea;border-radius:14px;padding:13px 15px;font-size:19px;font-weight:700;transition:border-color .2s,background .2s;outline:none}
+.irow input:focus{border-color:var(--azul2)}
+.irow input.ok{border-color:var(--verde);background:#ecfff7}
+.irow input.bad{border-color:var(--rojo);background:#fff1f4}
+button{border:0;border-radius:14px;padding:13px 20px;font-size:16px;font-weight:900;cursor:pointer;background:linear-gradient(135deg,var(--verde),var(--cyan));color:#07101f;box-shadow:0 7px 0 rgba(0,0,0,.17);transition:transform .1s,box-shadow .1s;white-space:nowrap}
+button:active{transform:translateY(4px);box-shadow:0 3px 0 rgba(0,0,0,.17)}
+button.sec{background:linear-gradient(135deg,#ffd166,#f77f00)}
+.caseHeader{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
+.caseTag{background:var(--azul);color:#fff;border-radius:999px;padding:9px 18px;font-weight:900;font-size:16px}
+.caseStars{font-size:25px;letter-spacing:2px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.panel{background:#f0f5ff;border:2.5px solid #d4e1ff;border-radius:22px;padding:18px}
+.panel.green{background:#eafff7;border-color:#b6f0de}
+.panel.yellow{background:#fffae0;border-color:#ffe099}
+.qdots{display:flex;align-items:center;gap:7px;margin-bottom:12px}
+.qd{width:11px;height:11px;border-radius:50%;background:#c5d8f0;transition:all .3s}
+.qd.done{background:var(--verde)}
+.qd.act{background:var(--amarillo);transform:scale(1.3);box-shadow:0 0 8px rgba(255,209,102,.7)}
+.qlbl{font-size:13px;font-weight:800;color:#507090;margin-left:5px}
+.question{font-size:clamp(17px,2.6vw,25px);font-weight:900;color:var(--azul);margin:10px 0;line-height:1.3;animation:fadeIn .35s ease}
+.feedback{display:flex;align-items:flex-start;gap:9px;min-height:50px;margin-top:12px;border-radius:15px;padding:12px 14px;font-size:clamp(14px,1.9vw,17px);font-weight:800;transition:all .22s}
+.feedback .fi{font-size:20px;flex-shrink:0;margin-top:1px}
+.fb-n{background:#fff8e2;color:#7a4f00}
+.fb-ok{background:#d4fff0;color:#005e3f}
+.fb-bad{background:#ffe2ea;color:#9f1239}
+.hint{display:none;margin-top:10px;background:#fffbe8;border:2px dashed #f4c233;border-radius:13px;padding:11px 14px;font-size:clamp(13px,1.7vw,15px);color:#6b4800;line-height:1.4}
+.hint.show{display:block;animation:fadeIn .3s ease}
+.miniNote{font-size:13px;color:#5a6e86;margin-top:8px;font-style:italic}
+.cbtns{display:flex;flex-direction:column;gap:9px;margin-top:14px}
+.cbtn{display:flex;align-items:center;border:2.5px solid #c8d8f0;border-radius:14px;padding:11px 14px;font-size:clamp(14px,1.9vw,16px);font-weight:700;cursor:pointer;background:#fff;color:var(--azul);text-align:left;transition:all .18s;box-shadow:0 3px 8px rgba(0,0,0,.06);animation:slideIn .3s ease backwards;width:100%}
+.cbtn:hover:not(:disabled){border-color:var(--azul2);background:#f0f5ff;transform:translateX(4px)}
+.cbtn.correct{border-color:var(--verde);background:#e6fff4;color:#005e3f}
+.cbtn.wrong{border-color:var(--rojo);background:#fff0f3;color:#9f1239}
+.cbtn:disabled{cursor:default}
+.oltr{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;border-radius:50%;background:var(--azul2);color:#fff;font-size:12px;font-weight:900;margin-right:10px}
+.cbtn.correct .oltr{background:#00875a}
+.cbtn.wrong .oltr{background:#9f1239}
+@keyframes slideIn{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:translateX(0)}}
+table{width:100%;border-collapse:collapse;font-size:clamp(14px,1.9vw,17px);border-radius:14px;overflow:hidden}
+th,td{padding:10px 12px;border-bottom:2px solid #e0e9f8;text-align:center}
+th{background:var(--azul2);color:#fff;font-size:clamp(13px,1.7vw,15px)}
+tr:last-child td{border-bottom:0}
+.barChart{height:260px;background:#fff;border:2.5px solid #cfe0f7;border-radius:20px;padding:14px 14px 36px;display:flex;align-items:flex-end;gap:clamp(6px,1.8vw,16px);position:relative;margin-top:10px;overflow:hidden}
+.barChart::before{content:'';position:absolute;left:48px;right:10px;top:12px;bottom:34px;background:repeating-linear-gradient(to top,rgba(15,52,96,.08) 0 2px,transparent 2px 46px);pointer-events:none}
+.yAxis{position:absolute;left:6px;top:10px;bottom:32px;width:38px;display:flex;flex-direction:column;justify-content:space-between;font-weight:800;color:#506080;font-size:12px;text-align:right}
+.barWrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;z-index:2}
+.bar{width:min(50px,75%);border-radius:9px 9px 4px 4px;background:linear-gradient(180deg,#8338ec,#3a86ff);display:flex;align-items:flex-start;justify-content:center;color:#fff;font-weight:900;padding-top:7px;min-height:20px;box-shadow:0 6px 14px rgba(58,134,255,.2);font-size:clamp(12px,1.5vw,15px)}
+.barLabel{margin-top:6px;text-align:center;font-weight:900;font-size:clamp(11px,1.3vw,13px);color:#18243a}
+.pictogram{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:12px}
+.picItem{background:#fff;border:2px solid #dce8f5;border-radius:16px;padding:10px 6px;text-align:center;font-size:28px}
+.picItem span{display:block;font-size:14px;font-weight:900;margin-top:5px;color:#17213a}
+.diploma{background:linear-gradient(135deg,#fffae0,#fff 40%,#eafff7 80%);border:6px double #d4a017;border-radius:28px;text-align:center;padding:34px clamp(14px,4vw,40px);position:relative;overflow:hidden}
+.diploma::before{content:'📜';position:absolute;top:14px;right:18px;font-size:46px;opacity:.15}
+.diploma h2{font-size:clamp(23px,4vw,44px);color:#9a6700;margin-bottom:8px}
+.dip-name{font-size:clamp(24px,4.2vw,44px);font-weight:1000;color:var(--morado);border-bottom:4px solid #ffd166;display:inline-block;padding:6px 18px;margin:6px 0 10px}
+.srow{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:18px 0 12px}
+.stat{background:#fff;border:2px solid #ffe090;border-radius:16px;padding:14px 18px;min-width:105px;box-shadow:0 4px 10px rgba(0,0,0,.07)}
+.stat .num{font-size:28px;font-weight:900;color:var(--azul)}
+.stat .lbl{font-size:12px;font-weight:700;color:#607080;margin-top:2px}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:999;overflow:hidden}
+.piece{position:absolute;top:-24px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:.08}}
+@media(max-width:760px){
+  .hero,.grid{grid-template-columns:1fr}
+  .topbar{position:static;align-items:flex-start}
+  .score{justify-content:flex-start}
+  .detective{min-height:180px}
+  .pd{width:30px;height:30px;font-size:12px}
+  .pl{max-width:18px}
+  .barChart{height:220px;padding-left:8px}
+  .barChart::before{left:8px}
+  .yAxis{display:none}
+  .pictogram{grid-template-columns:repeat(2,1fr)}
+  .srow{gap:10px}
+}
+@media print{
+  body{background:#fff}
+  .topbar,.pdots,.noPrint{display:none!important}
+  .app{width:100%;padding:0}
+  .card{box-shadow:none}
+}
+</style>
+</head>
+<body>
+<div class="confetti" id="confetti"></div>
+<div class="app">
+  <div class="topbar">
+    <div class="brand">🔍 Agencia de Detectives Estadísticos</div>
+    <div class="score">
+      <div class="badge">📁 <span id="caseCount">0/6</span></div>
+      <div class="badge">⭐ <span id="starsTotal">0</span>/18</div>
+      <div class="badge">🏆 <span id="points">0</span> pts</div>
+    </div>
+  </div>
+  <div class="pdots hidden" id="pdots"></div>
+  <section id="start" class="card hero">
+    <div>
+      <h1>El misterio de los datos desaparecidos</h1>
+      <p class="lead"><strong>La Agencia de Detectives Estadísticos necesita tu ayuda.</strong> Han desaparecido varios informes y solo un investigador experto podrá resolver los misterios ocultos en los datos.</p>
+      <p>Resuelve <strong>6 casos</strong>: media, moda, muestra, pictogramas y clasificación de variables estadísticas. Cuanto antes aciertes, más estrellas conseguirás.</p>
+      <div class="panel yellow" style="margin-top:18px">
+        <label for="student"><strong>Nombre del detective</strong></label>
+        <div class="irow">
+          <input id="student" type="text" placeholder="Escribe tu nombre" autocomplete="name">
+          <button onclick="startGame()">Iniciar investigación 🕵️</button>
+        </div>
+        <p class="miniNote">Guarda este archivo para jugar sin conexión a internet.</p>
+      </div>
+    </div>
+    <div class="detective"><div class="emoji">🕵️‍♀️</div></div>
+  </section>
+  <section id="game" class="card hidden">
+    <div id="caseInner">
+      <div class="caseHeader">
+        <div class="caseTag" id="caseTitle">Caso 1 de 6</div>
+        <div class="caseStars" id="caseStars"></div>
+      </div>
+      <h2 id="title"></h2>
+      <p id="story" style="margin-bottom:16px"></p>
+      <div class="grid">
+        <div class="panel" id="dataPanel"></div>
+        <div class="panel green">
+          <div class="qdots hidden" id="qdots"></div>
+          <div class="question" id="question"></div>
+          <div id="textArea">
+            <div class="irow">
+              <input id="answer" type="text" placeholder="Escribe tu respuesta" onkeydown="if(event.key==='Enter')checkAnswer()">
+              <button onclick="checkAnswer()">Resolver 🔍</button>
+            </div>
+          </div>
+          <div id="choiceArea" class="hidden">
+            <div id="choiceBtns" class="cbtns"></div>
+          </div>
+          <div class="feedback fb-n" id="feedback">
+            <span class="fi">🧐</span><span>Lee los datos con calma y responde.</span>
+          </div>
+          <div class="hint" id="hint"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="end" class="card hidden">
+    <div class="diploma">
+      <h2>🏅 Diploma Oficial</h2>
+      <p>La Agencia de Detectives Estadísticos concede a</p>
+      <div class="dip-name" id="diplomaName"></div>
+      <p style="margin-top:6px">el título de</p>
+      <h2 style="margin:6px 0">Detective Experto en Estadística</h2>
+      <p style="max-width:560px;margin:8px auto;font-size:clamp(14px,1.8vw,17px)">por resolver los 6 casos y demostrar dominio en media, moda, muestra y población, lectura de gráficos y clasificación de variables estadísticas.</p>
+      <div class="srow">
+        <div class="stat"><div class="num" id="finalPoints">–</div><div class="lbl">Puntos</div></div>
+        <div class="stat"><div class="num" id="finalStars">–</div><div class="lbl">Estrellas</div></div>
+        <div class="stat"><div class="num" id="finalPct">–</div><div class="lbl">Rendimiento</div></div>
+        <div class="stat"><div class="num" id="finalDate" style="font-size:16px;padding-top:6px">–</div><div class="lbl">Fecha</div></div>
+      </div>
+    </div>
+    <div class="irow noPrint" style="justify-content:center;margin-top:20px;gap:12px">
+      <button class="sec" onclick="window.print()">🖨️ Imprimir diploma</button>
+      <button onclick="resetGame()">↺ Nuevo intento</button>
+    </div>
+  </section>
+</div>
+<script>
+let studentName='Detective',current=0,qIdx=0,caseWrong=0,points=0,totalStars=0,audioCtx=null;
+const N=6;
+const cases=[
+  {title:'Caso 1 — Las notas en clave',story:'En una clase se han recuperado las notas de un control de estadística. Necesitamos el valor que mejor representa al grupo como conjunto.',data:`<table><tr><th>Alumno</th><th>Nota</th></tr><tr><td>Ana</td><td>6</td></tr><tr><td>Bruno</td><td>8</td></tr><tr><td>Carmen</td><td>7</td></tr><tr><td>Dani</td><td>9</td></tr><tr><td>Elena</td><td>5</td></tr><tr><td>Fabián</td><td>7</td></tr><tr><td>Gema</td><td>8</td></tr><tr><td>Hugo</td><td>6</td></tr></table>`,clue:'Pista desbloqueada: el siguiente informe está en el polideportivo.',questions:[{type:'text',question:'Calcula la media aritmética de las notas.',answers:['7'],hint:'Suma todas las notas (el total es 56) y divide entre el número de alumnos (8).',feedbackOk:'¡Correcto! La media aritmética del grupo es 7.'}]},
+  {title:'Caso 2 — El entrenamiento sospechoso',story:'El entrenador registró el deporte favorito de 24 alumnos en una encuesta. El diagrama de barras muestra los resultados.',data:`<p><strong>Deporte favorito de 24 alumnos</strong></p><div class="barChart"><div class="yAxis"><span>10</span><span>8</span><span>6</span><span>4</span><span>2</span><span>0</span></div><div class="barWrap"><div class="bar" style="height:80%">8</div><div class="barLabel">Fútbol</div></div><div class="barWrap"><div class="bar" style="height:60%">6</div><div class="barLabel">Baloncesto</div></div><div class="barWrap"><div class="bar" style="height:40%">4</div><div class="barLabel">Natación</div></div><div class="barWrap"><div class="bar" style="height:40%">4</div><div class="barLabel">Tenis</div></div><div class="barWrap"><div class="bar" style="height:20%">2</div><div class="barLabel">Atletismo</div></div></div>`,clue:'Pista desbloqueada: el siguiente caso está en el barrio de las mascotas.',questions:[{type:'text',question:'¿Cuál es la moda de los deportes elegidos?',answers:['futbol','ftbol','fútbol'],hint:'La moda es el valor más frecuente. ¿Cuál es la barra más alta del diagrama?',feedbackOk:'¡Correcto! El fútbol es la moda con 8 alumnos, la frecuencia más alta.'}]},
+  {title:'Caso 3 — Mascotas bajo investigación',story:'Una detective encuestó a algunas familias del barrio sobre sus mascotas, pero no llegó a preguntar a todos los vecinos.',data:`<table><tr><th>Mascota</th><th>Familias encuestadas</th></tr><tr><td>Perro</td><td>9</td></tr><tr><td>Gato</td><td>7</td></tr><tr><td>Pájaro</td><td>3</td></tr><tr><td>Conejo</td><td>5</td></tr><tr><td>Tortuga</td><td>1</td></tr></table><p class="miniNote"><strong>Dato del informe:</strong> En el barrio viven 120 familias, pero solo se encuestó a las de la tabla.</p>`,clue:'Pista desbloqueada: el siguiente expediente está en la estación meteorológica.',questions:[{type:'text',question:'¿Cuántas familias forman la muestra estudiada?',answers:['25','25 familias'],hint:'La muestra es el grupo estudiado realmente. Suma las frecuencias: 9+7+3+5+1.',feedbackOk:'¡Correcto! La muestra son 25 familias (no las 120 de la población total).'}]},
+  {title:'Caso 4 — El archivo meteorológico',story:'La estación del instituto registró el tiempo durante 12 días consecutivos. El pictograma resume los resultados.',data:`<p><strong>Pictograma meteorológico (12 días)</strong></p><div class="pictogram"><div class="picItem">☀️<span>6 días</span></div><div class="picItem">☁️<span>3 días</span></div><div class="picItem">🌧️<span>2 días</span></div><div class="picItem">💨<span>1 día</span></div></div>`,clue:'Pista desbloqueada: hay más expedientes en la biblioteca del instituto.',questions:[{type:'text',question:'¿Cuántos días NO fueron soleados?',answers:['6','6 dias','6 días'],hint:'Suma los días con nubes, lluvia y viento: 3 + 2 + 1.',feedbackOk:'¡Correcto! 3 nublados + 2 lluviosos + 1 ventoso = 6 días sin sol.'}]},
+  {title:'Caso 5 — La ficha del gimnasio',story:'La agencia recibió la ficha de datos de un gimnasio. Hay que clasificar cada variable estadística correctamente para cerrar el expediente.',data:`<table><tr><th>Variable</th><th>Valores posibles</th></tr><tr><td><strong>Visitas por semana</strong></td><td>0, 1, 2, 3...</td></tr><tr><td><strong>Deporte practicado</strong></td><td>Natación, yoga, pesas...</td></tr><tr><td><strong>Peso corporal (kg)</strong></td><td>68,5 — 72,3 — 59,1...</td></tr><tr><td>Municipio de residencia</td><td>Málaga, Marbella...</td></tr><tr><td>Edad (años)</td><td>18, 25, 34...</td></tr></table><p class="miniNote">Las preguntas se refieren solo a las variables en negrita.</p>`,clue:'Pista desbloqueada: el último expediente está en la biblioteca del instituto.',questions:[{type:'choice',question:'¿Qué tipo de variable estadística son las "Visitas por semana"?',options:['Cualitativa','Cuantitativa discreta','Cuantitativa continua'],answer:'Cuantitativa discreta',hint:'Esta variable solo puede tomar valores enteros (0, 1, 2, 3...). Las variables numéricas que no admiten decimales son discretas.',feedbackOk:'¡Exacto! No se puede ir al gimnasio 2,5 veces a la semana: sus valores son enteros.'},{type:'choice',question:'¿Y el "Deporte practicado"?',options:['Cualitativa','Cuantitativa discreta','Cuantitativa continua'],answer:'Cualitativa',hint:'Natación, yoga, pesas... son categorías, no números. Las variables que no se miden con números son cualitativas.',feedbackOk:'¡Bien! Los deportes son categorías, no valores numéricos: es cualitativa.'},{type:'choice',question:'¿Y el "Peso corporal (kg)"?',options:['Cualitativa','Cuantitativa discreta','Cuantitativa continua'],answer:'Cuantitativa continua',hint:'El peso admite cualquier valor decimal (68,5 kg; 72,31 kg...). Las variables numéricas que pueden tomar cualquier valor real son continuas.',feedbackOk:'¡Perfecto! El peso puede ser 68,5 o 68,51 kg... Admite cualquier decimal: es continua.'}]},
+  {title:'Caso 6 — El expediente de lectura',story:'El último caso es un estudio sobre hábitos de lectura en el instituto. Hay que identificar la población, la muestra y clasificar una variable para cerrar el expediente.',data:`<div style="background:#f8f0ff;border:2.5px solid #d8b8ff;border-radius:18px;padding:16px"><p style="font-weight:900;color:#5c00b0;font-size:16px;margin-bottom:10px">📋 Informe confidencial</p><p>La directora del instituto encargó un estudio sobre los hábitos de lectura del alumnado.<br><br><strong>En el instituto hay 320 alumnos matriculados.</strong> Para el estudio se eligió a <strong>45 alumnos de distintas clases</strong>, a quienes se les preguntó, entre otras cosas, cuántos libros habían leído en el último mes.</p></div>`,clue:'¡Expediente cerrado! Los 6 casos de la agencia han sido resueltos con éxito.',questions:[{type:'choice',question:'¿Cuál es la POBLACIÓN de este estudio estadístico?',options:['Los 45 alumnos encuestados','Los 320 alumnos del instituto','Todos los alumnos de España'],answer:'Los 320 alumnos del instituto',hint:'La población es el conjunto completo que se quiere estudiar. El estudio trata sobre todo el instituto, no solo los encuestados.',feedbackOk:'¡Correcto! La población es el grupo total de interés: los 320 alumnos del instituto.'},{type:'choice',question:'¿Y cuál es la MUESTRA del estudio?',options:['Los 45 alumnos encuestados','Los 320 alumnos del instituto','Solo los alumnos que más leen'],answer:'Los 45 alumnos encuestados',hint:'La muestra es la parte de la población que realmente se encuesta o estudia.',feedbackOk:'¡Exacto! La muestra es el subgrupo estudiado realmente: los 45 alumnos encuestados.'},{type:'choice',question:'¿Qué tipo de variable estadística es "Número de libros leídos al mes"?',options:['Cualitativa','Cuantitativa discreta','Cuantitativa continua'],answer:'Cuantitativa discreta',hint:'El número de libros solo puede ser un valor entero (0, 1, 2, 3...). No se puede leer 2,5 libros.',feedbackOk:'¡Perfecto! No puedes leer 1,7 libros. Solo valores enteros: es cuantitativa discreta.'}]}
+];
+function norm(t){return(t||'').toLowerCase().trim().replace(/[.,]/g,'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ')}
+function startGame(){studentName=document.getElementById('student').value.trim()||'Detective';initAudio();playSound('start');document.getElementById('start').classList.add('hidden');document.getElementById('pdots').classList.remove('hidden');document.getElementById('game').classList.remove('hidden');current=0;points=0;totalStars=0;buildCaseDots();loadCase();updateHUD()}
+function loadCase(){qIdx=0;caseWrong=0;const c=cases[current];const inner=document.getElementById('caseInner');const doLoad=()=>{document.getElementById('caseTitle').textContent='Caso '+(current+1)+' de '+N;document.getElementById('title').textContent=c.title;document.getElementById('story').textContent=c.story;document.getElementById('dataPanel').innerHTML=c.data;document.getElementById('caseStars').textContent='';updateCaseDots();loadQuestion();inner.style.transition='opacity .38s,transform .38s';inner.style.opacity='1';inner.style.transform='translateY(0)'};if(current>0){inner.style.transition='opacity .18s,transform .18s';inner.style.opacity='0';inner.style.transform='translateY(7px)';setTimeout(doLoad,210)}else{inner.style.opacity='0';setTimeout(doLoad,80)}}
+function loadQuestion(){const c=cases[current],q=c.questions[qIdx],tot=c.questions.length;const qdEl=document.getElementById('qdots');if(tot>1){let h='';for(let i=0;i<tot;i++)h+=`<div class="qd ${i<qIdx?'done':i===qIdx?'act':''}"></div>`;h+=`<span class="qlbl">Pregunta ${qIdx+1} de ${tot}</span>`;qdEl.innerHTML=h;qdEl.classList.remove('hidden')}else qdEl.classList.add('hidden');const qEl=document.getElementById('question');qEl.style.animation='none';void qEl.offsetWidth;qEl.style.animation='';qEl.textContent=q.question;setFB('fb-n','🧐',q.type==='choice'?'Analiza el contexto y elige la opción correcta.':'Lee los datos con calma y responde.');const h=document.getElementById('hint');h.className='hint';h.textContent='';if(q.type==='choice'){document.getElementById('textArea').classList.add('hidden');document.getElementById('choiceArea').classList.remove('hidden');renderBtns(q.options)}else{document.getElementById('choiceArea').classList.add('hidden');document.getElementById('textArea').classList.remove('hidden');const inp=document.getElementById('answer');inp.value='';inp.className='';inp.disabled=false;setTimeout(()=>inp.focus(),80)}}
+function renderBtns(opts){const c=document.getElementById('choiceBtns');c.innerHTML='';['A','B','C','D'].slice(0,opts.length).forEach((ltr,i)=>{const b=document.createElement('button');b.className='cbtn';b.style.animationDelay=`${i*80}ms`;b.innerHTML=`<span class="oltr">${ltr}</span>${opts[i]}`;b.onclick=function(){selectOpt(opts[i],this)};c.appendChild(b)})}
+function checkAnswer(){const q=cases[current].questions[qIdx];const inp=document.getElementById('answer');const ans=norm(inp.value);if(!ans){setFB('fb-bad','⚠️','Escribe una respuesta antes de investigar.');return}const ok=q.answers.map(norm).some(a=>a===ans||a.includes(ans)||ans.includes(a));if(ok){inp.className='ok';inp.disabled=true;onOk(q.feedbackOk||'¡Correcto!')}else{inp.className='bad';onBad(q.hint);setTimeout(()=>{inp.className='';},900)}}
+function selectOpt(opt,btnEl){const q=cases[current].questions[qIdx];const btns=document.querySelectorAll('.cbtn');btns.forEach(b=>b.disabled=true);if(opt===q.answer){btnEl.className='cbtn correct';onOk(q.feedbackOk||'¡Correcto!')}else{btnEl.className='cbtn wrong';onBad(q.hint);setTimeout(()=>{btns.forEach(b=>{b.disabled=false;b.className='cbtn';});},950)}}
+function onOk(msg){playSound('ok');document.getElementById('hint').className='hint';const isLast=(qIdx===cases[current].questions.length-1);if(!isLast){setFB('fb-ok','✅',msg+' → Siguiente pregunta...');setTimeout(()=>{qIdx++;loadQuestion();},1300)}else{setFB('fb-ok','✅',msg);setTimeout(finishCase,900)}}
+function onBad(hint){caseWrong++;playSound('bad');setFB('fb-bad','❌','No es correcto. Intento '+caseWrong+'.');const h=document.getElementById('hint');h.textContent='🔍 Pista: '+hint;h.className='hint show';const s=caseWrong>=2?1:caseWrong===1?2:3;document.getElementById('caseStars').textContent='⭐'.repeat(s)+'☆'.repeat(3-s)}
+function finishCase(){const c=cases[current];const s=caseWrong===0?3:caseWrong===1?2:1;const gained=s*10;points+=gained;totalStars+=s;document.getElementById('caseStars').textContent='⭐'.repeat(s)+'☆'.repeat(3-s);setFB('fb-ok','🎉','¡Caso cerrado, '+studentName+'! +'+gained+' puntos. '+c.clue);updateHUD();setTimeout(()=>{current++;if(current<N)loadCase();else finishGame();},2100)}
+function finishGame(){playSound('win');confetti();document.getElementById('game').classList.add('hidden');document.getElementById('end').classList.remove('hidden');document.getElementById('diplomaName').textContent=studentName;document.getElementById('finalPoints').textContent=points;document.getElementById('finalStars').textContent=totalStars+'/18';document.getElementById('finalPct').textContent=Math.round(totalStars/18*100)+'%';document.getElementById('finalDate').textContent=new Date().toLocaleDateString('es-ES');document.getElementById('caseCount').textContent=N+'/'+N;current=N;updateCaseDots()}
+function resetGame(){location.reload()}
+function updateHUD(){document.getElementById('points').textContent=points;document.getElementById('starsTotal').textContent=totalStars;document.getElementById('caseCount').textContent=Math.min(current,N)+'/'+N}
+function setFB(cls,icon,msg){const el=document.getElementById('feedback');el.className='feedback '+cls;el.innerHTML='<span class="fi">'+icon+'</span><span>'+msg+'</span>'}
+function buildCaseDots(){const el=document.getElementById('pdots');let h='';for(let i=0;i<N;i++){if(i>0)h+=`<div class="pl" id="pl${i}"></div>`;h+=`<div class="pd" id="pd${i}">${i+1}</div>`}el.innerHTML=h;updateCaseDots()}
+function updateCaseDots(){for(let i=0;i<N;i++){const d=document.getElementById('pd'+i);if(!d)continue;if(i<current){d.className='pd done';d.textContent='✓';if(i>0)document.getElementById('pl'+i).className='pl done'}else if(i===current&&current<N){d.className='pd active';d.textContent=i+1}else{d.className='pd';d.textContent=i+1}}}
+function initAudio(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)()}
+function tone(f,d,t='sine',v=.08){if(!audioCtx)return;const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=t;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(audioCtx.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+d);o.stop(audioCtx.currentTime+d)}
+function playSound(k){if(k==='ok'){tone(620,.12,'triangle');setTimeout(()=>tone(840,.16,'triangle'),120)}if(k==='bad'){tone(210,.2,'sawtooth',.05);setTimeout(()=>tone(160,.18,'sawtooth',.04),160)}if(k==='win'){[520,660,780,1040].forEach((f,i)=>setTimeout(()=>tone(f,.18,'triangle'),i*130))}if(k==='start'){tone(440,.12,'triangle');setTimeout(()=>tone(590,.14,'triangle'),100)}}
+function confetti(){const box=document.getElementById('confetti');box.innerHTML='';const cols=['#ffd166','#06d6a0','#ef476f','#8338ec','#3a86ff','#f77f00','#00b4d8'];for(let i=0;i<150;i++){const p=document.createElement('div'),sz=7+Math.random()*13;p.className='piece';p.style.cssText=`left:${Math.random()*100}vw;width:${sz}px;height:${sz*(Math.random()>.5?1.7:1)}px;background:${cols[i%cols.length]};border-radius:${Math.random()>.5?'50%':'3px'};animation-duration:${2.1+Math.random()*1.8}s;animation-delay:${Math.random()*1.3}s;transform:rotate(${Math.random()*360}deg)`;box.appendChild(p)}setTimeout(()=>box.innerHTML='',5500)}
+</script>
+</body>
+</html>
